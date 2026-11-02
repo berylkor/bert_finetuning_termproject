@@ -1,0 +1,35 @@
+# --- Data (re-download with scripts) ---
+data/ 
+*.conliu
+*.arrow
+*.parquet
+
+# --- Models & checkpoints (regenerate with job scripts) ---
+checkpoints/
+models/
+outputs/
+runs/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+*.npy
+*.npz
+*.n5
+
+# --- Hugging Face / experiment-tracking caches ----
+hf_cache/
+.cache/
+wandb/
+mlruns/
+
+# --- Slurm logs ---
+logs/
+slurm-*.out
+*.out
+*.err
+
+# --- Secrets ---
+.env
+*.token

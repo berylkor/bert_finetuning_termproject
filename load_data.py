@@ -19,6 +19,6 @@ print("SST-2 label counts:", sst2["train"].to_pandas()["label"].value_counts())
 print("MNLI Labels:", mnli["train"].features["label"])
 print("MNLI label counts:", mnli["train"].to_pandas()["label"].value_counts())
 
-sst2.save_to_disk("sst2")
-mnli.save_to_disk("mnli")
+sst2.save_to_disk("data/sst2")
+mnli.save_to_disk("data/mnli")
 

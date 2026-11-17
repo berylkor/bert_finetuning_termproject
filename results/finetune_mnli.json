@@ -1,0 +1,37 @@
+{
+  "task": "mnli",
+  "model_name": "bert-base-uncased",
+  "smoke_test": false,
+  "settings": {
+    "learning_rate": 2e-05,
+    "batch_size": 32,
+    "num_epochs": 3,
+    "warmup_steps": 600,
+    "total_steps": 6000,
+    "weight_decay": 0.01,
+    "seed": 42,
+    "train_examples": 63981
+  },
+  "dev_accuracy_by_epoch": [
+    {
+      "epoch": 1,
+      "dev_accuracy": 0.7909877800407332
+    },
+    {
+      "epoch": 2,
+      "dev_accuracy": 0.7960794297352343
+    },
+    {
+      "epoch": 3,
+      "dev_accuracy": 0.7983706720977597
+    }
+  ],
+  "best_checkpoint": "checkpoints/mnli/checkpoint-6000",
+  "validation_accuracy": {
+    "validation_matched": 0.801018848700968,
+    "validation_mismatched": 0.8052278275020341
+  },
+  "train_runtime_seconds": 338,
+  "gpu": "yes",
+  "time": "2026-11-17T07:26:00+00:00"
+}

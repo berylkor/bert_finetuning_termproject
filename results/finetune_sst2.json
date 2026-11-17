@@ -1,0 +1,36 @@
+{
+  "task": "sst2",
+  "model_name": "bert-base-uncased",
+  "smoke_test": false,
+  "settings": {
+    "learning_rate": 2e-05,
+    "batch_size": 32,
+    "num_epochs": 3,
+    "warmup_steps": 600,
+    "total_steps": 6000,
+    "weight_decay": 0.01,
+    "seed": 42,
+    "train_examples": 63981
+  },
+  "dev_accuracy_by_epoch": [
+    {
+      "epoch": 1,
+      "dev_accuracy": 0.9545724465558195
+    },
+    {
+      "epoch": 2,
+      "dev_accuracy": 0.9608076009501187
+    },
+    {
+      "epoch": 3,
+      "dev_accuracy": 0.959916864608076
+    }
+  ],
+  "best_checkpoint": "checkpoints/sst2/checkpoint-4000",
+  "validation_accuracy": {
+    "validation": 0.9220183486238532
+  },
+  "train_runtime_seconds": 247,
+  "gpu": "yes",
+  "time": "2026-11-17T07:09:39+00:00"
+}

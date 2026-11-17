@@ -140,14 +140,14 @@ for e in dev_by_epoch:
 print(f"Best checkpoint: {trainer.state.best_model_checkpoint}")
 
 # evaluate accuracte on the validation sets from the orginal datasets
-validation_accuracy = []
+validation_accuracy = {}
 for name in cfg["eval_splits"]:
 	metrics = trainer.evaluate(ds[name], metric_key_prefix=name)
 	validation_accuracy[name] = metrics[f"{name}_accuracy"]
 	print(f"{name} accuracy: {validation_accuracy[name]:.4f}")
 
 # save the final model
-final_dir = f"{out_dir/final}"
+final_dir = f"{out_dir}/final"
 trainer.save_model(final_dir)
 print(f"\nModel saved to {final_dir}")
 

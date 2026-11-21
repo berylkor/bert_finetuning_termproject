@@ -42,7 +42,7 @@ out_dir = f"data/hidden/{args.model}"
 os.makedirs(out_dir, exist_ok=True)
 # set device gpu if available or fall back on cpu
 device = "cuda" if torch.cuda.is_available() else "cpu"
-print(f"Model: {args.model} ({model_paths[args.model]}), device: (device)")
+print(f"Model: {args.model} ({model_paths[args.model]}), device: {device}")
 
 # load the model
 tokenizer = AutoTokenizer.from_pretrained(tokenizer_name)
@@ -75,7 +75,7 @@ for split in splits:
 			positions = torch.tensor(sent["first_subword"], device=device)
 			word_vectors = layers[:, b, positions, :]
 			n = len(sent["words"])
-			hidden[:, word_position:word_position + n, : ] = word_vectors.half().cpu.numpy()
+			hidden[:, word_position:word_position + n, : ] = word_vectors.half().cpu().numpy()
 			word_position += n
 	hidden.flush()
 	assert word_position == no_words, "word count mismatch"

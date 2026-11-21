@@ -1,0 +1,17 @@
+train: 12544 sentences read from data/en_ewt-ud-train.conllu
+  dev: 2001 sentences read from data/en_ewt-ud-dev.conllu
+ test: 2077 sentences read from data/en_ewt-ud-test.conllu
+train: 12544 sentences, 204578 words (23596 punctions) -> data/processed/ewt/train.jsonl
+  dev: 2001 sentences, 25148 words (3075 punctions) -> data/processed/ewt/dev.jsonl
+ test: 2077 sentences, 25094 words (3096 punctions) -> data/processed/ewt/test.jsonl
+
+Control task: 19341 word types; behaviors {'self': 6368, 'first': 6476, 'last': 6497}
+
+Example (dev sentence):
+From         real head: AP           control head: :
+the          real head: AP           control head: From
+AP           real head: comes        control head: From
+comes        real head: comes        control head: From
+this         real head: story        control head: this
+story        real head: comes        control head: story
+:            real head: comes        control head: :

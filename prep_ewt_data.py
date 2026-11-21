@@ -110,10 +110,10 @@ for split in splits:
 			behavior = behavior_of_type[w.lower()]
 			# assign the number based on the behavior
 			control.append(i if behavior == "self" else 0 if behavior == "first" else n - 1)
-			# save the control target
-			sent["control_heads"] = control
-			# delete the old heads
-			del sent["heads"]
+		# save the control target
+		sent["control_heads"] = control
+		# delete the old heads
+		del sent["heads"]
 
 # save the statistics
 # create directory for storing results
@@ -129,7 +129,7 @@ for split in splits:
 	no_punctuation = sum(u == "PUNCT" for s in data[split] for u in s["upos"])
 	print(f"{split:>5}: {len(data[split])} sentences, {no_words} words ({no_punctuation} punctions) -> {path}")
 
-counts = {b: list(behavior_of_type.vales()).count(b) for b in control_behaviors}
+counts = {b: list(behavior_of_type.values()).count(b) for b in control_behaviors}
 print(f"\nControl task: {len(all)} word types; behaviors {counts}")
 example = data["dev"][0]
 print("\nExample (dev sentence):")

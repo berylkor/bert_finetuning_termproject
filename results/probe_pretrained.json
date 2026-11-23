@@ -1,0 +1,224 @@
+{
+  "model": "pretrained",
+  "smoke_test": false,
+  "settings": {
+    "probe": "bilinear, score(i, j) = h_i^T W h_j",
+    "word_vector": "first word-piece",
+    "learning_rate": 0.001,
+    "batch_size": 32,
+    "max_epochs": 30,
+    "patience": 3,
+    "seed": 42
+  },
+  "layers": [
+    {
+      "layer": 0,
+      "real": {
+        "dev_acc_no_punct": 0.5354958546640692,
+        "test_acc": 0.5173746712361521,
+        "test_acc_no_punct": 0.5298663514864987,
+        "best_epoch": 2
+      },
+      "control": {
+        "dev_acc_no_punct": 0.7965387577583473,
+        "test_acc": 0.8097951701601976,
+        "test_acc_no_punct": 0.7947995272297481,
+        "best_epoch": 9
+      },
+      "selectivity": -0.26493317574324937
+    },
+    {
+      "layer": 1,
+      "real": {
+        "dev_acc_no_punct": 0.6350745254383183,
+        "test_acc": 0.627719773651072,
+        "test_acc_no_punct": 0.6383307573415765,
+        "best_epoch": 9
+      },
+      "control": {
+        "dev_acc_no_punct": 0.812123408689349,
+        "test_acc": 0.8240216784888819,
+        "test_acc_no_punct": 0.8054368578961724,
+        "best_epoch": 10
+      },
+      "selectivity": -0.16710610055459585
+    },
+    {
+      "layer": 2,
+      "real": {
+        "dev_acc_no_punct": 0.6680106917954062,
+        "test_acc": 0.6597991551765362,
+        "test_acc_no_punct": 0.6683334848622602,
+        "best_epoch": 9
+      },
+      "control": {
+        "dev_acc_no_punct": 0.8053730802337697,
+        "test_acc": 0.8220291703195983,
+        "test_acc_no_punct": 0.8037548868078916,
+        "best_epoch": 10
+      },
+      "selectivity": -0.13542140194563146
+    },
+    {
+      "layer": 3,
+      "real": {
+        "dev_acc_no_punct": 0.7095093553209804,
+        "test_acc": 0.7028373316330597,
+        "test_acc_no_punct": 0.7089280843713065,
+        "best_epoch": 10
+      },
+      "control": {
+        "dev_acc_no_punct": 0.8006614415802111,
+        "test_acc": 0.8123854307802661,
+        "test_acc_no_punct": 0.7922992999363578,
+        "best_epoch": 7
+      },
+      "selectivity": -0.08337121556505134
+    },
+    {
+      "layer": 4,
+      "real": {
+        "dev_acc_no_punct": 0.7600688624110905,
+        "test_acc": 0.7527695863553041,
+        "test_acc_no_punct": 0.7587507955268661,
+        "best_epoch": 10
+      },
+      "control": {
+        "dev_acc_no_punct": 0.7882027816789743,
+        "test_acc": 0.8069259583964294,
+        "test_acc_no_punct": 0.7861169197199745,
+        "best_epoch": 9
+      },
+      "selectivity": -0.027366124193108465
+    },
+    {
+      "layer": 5,
+      "real": {
+        "dev_acc_no_punct": 0.7757894259955602,
+        "test_acc": 0.7738503227863234,
+        "test_acc_no_punct": 0.7795708700790981,
+        "best_epoch": 5
+      },
+      "control": {
+        "dev_acc_no_punct": 0.7749286458569293,
+        "test_acc": 0.7957679126484418,
+        "test_acc_no_punct": 0.77297936176016,
+        "best_epoch": 7
+      },
+      "selectivity": 0.006591508318938066
+    },
+    {
+      "layer": 6,
+      "real": {
+        "dev_acc_no_punct": 0.8045123000951389,
+        "test_acc": 0.8002709811110226,
+        "test_acc_no_punct": 0.8060278207109737,
+        "best_epoch": 12
+      },
+      "control": {
+        "dev_acc_no_punct": 0.7642821546685996,
+        "test_acc": 0.7806647007252729,
+        "test_acc_no_punct": 0.7572506591508319,
+        "best_epoch": 13
+      },
+      "selectivity": 0.04877716156014178
+    },
+    {
+      "layer": 7,
+      "real": {
+        "dev_acc_no_punct": 0.8177864359171839,
+        "test_acc": 0.8066470072527298,
+        "test_acc_no_punct": 0.8117556141467406,
+        "best_epoch": 10
+      },
+      "control": {
+        "dev_acc_no_punct": 0.7467947265890454,
+        "test_acc": 0.768231449748944,
+        "test_acc_no_punct": 0.7432039276297845,
+        "best_epoch": 13
+      },
+      "selectivity": 0.06855168651695609
+    },
+    {
+      "layer": 8,
+      "real": {
+        "dev_acc_no_punct": 0.8227698998776786,
+        "test_acc": 0.8121064796365665,
+        "test_acc_no_punct": 0.8179379943631239,
+        "best_epoch": 6
+      },
+      "control": {
+        "dev_acc_no_punct": 0.7260000906084356,
+        "test_acc": 0.7515342312903482,
+        "test_acc_no_punct": 0.7252932084734975,
+        "best_epoch": 6
+      },
+      "selectivity": 0.09264478588962632
+    },
+    {
+      "layer": 9,
+      "real": {
+        "dev_acc_no_punct": 0.8103565441942645,
+        "test_acc": 0.8005499322547223,
+        "test_acc_no_punct": 0.8063005727793435,
+        "best_epoch": 9
+      },
+      "control": {
+        "dev_acc_no_punct": 0.715217686766638,
+        "test_acc": 0.740097234398661,
+        "test_acc_no_punct": 0.7107464314937721,
+        "best_epoch": 13
+      },
+      "selectivity": 0.09555414128557138
+    },
+    {
+      "layer": 10,
+      "real": {
+        "dev_acc_no_punct": 0.7873873057581661,
+        "test_acc": 0.7764804335697776,
+        "test_acc_no_punct": 0.7854804982271115,
+        "best_epoch": 12
+      },
+      "control": {
+        "dev_acc_no_punct": 0.6898473247859376,
+        "test_acc": 0.7188969474774847,
+        "test_acc_no_punct": 0.6887444313119374,
+        "best_epoch": 7
+      },
+      "selectivity": 0.09673606691517411
+    },
+    {
+      "layer": 11,
+      "real": {
+        "dev_acc_no_punct": 0.7564898292030988,
+        "test_acc": 0.7410137881565314,
+        "test_acc_no_punct": 0.7527047913446677,
+        "best_epoch": 7
+      },
+      "control": {
+        "dev_acc_no_punct": 0.6805599601322884,
+        "test_acc": 0.7094524587550809,
+        "test_acc_no_punct": 0.6874261296481499,
+        "best_epoch": 11
+      },
+      "selectivity": 0.06527866169651786
+    },
+    {
+      "layer": 12,
+      "real": {
+        "dev_acc_no_punct": 0.7277669551035202,
+        "test_acc": 0.7079780027098111,
+        "test_acc_no_punct": 0.7205655059550868,
+        "best_epoch": 5
+      },
+      "control": {
+        "dev_acc_no_punct": 0.6709101617360577,
+        "test_acc": 0.7028373316330597,
+        "test_acc_no_punct": 0.6725611419219929,
+        "best_epoch": 9
+      },
+      "selectivity": 0.04800436403309394
+    }
+  ],
+  "finished_utc": "2026-11-23T13:44:53+00:00"
+}

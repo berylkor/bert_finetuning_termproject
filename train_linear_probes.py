@@ -140,7 +140,7 @@ def train_probe(layer_vectors, task):
 
 	for epoch in range(1, max_epochs + 1):
 		probe.train()
-		for vectors, targets, mask, _ in make_batches("train", layer_vectors["train"], task, shuffle=True, generator=generator):
+		for vectors, targets, mask, _, _ in make_batches("train", layer_vectors["train"], task, shuffle=True, generator=generator):
 			scores = probe(vectors, mask)
 			loss = loss_fn(scores.reshape(-1, scores.size(-1)), targets.reshape(-1))
 			optimizer.zero_grad()

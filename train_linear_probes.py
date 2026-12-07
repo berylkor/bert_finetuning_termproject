@@ -116,10 +116,10 @@ def evaluate(probe, split, layer_vectors, task):
 			no_punct  = mask & ~punct
 			correct_np += (right & no_punct).sum().item()
 			total_np += no_punct.sum().item()
-		for name, shortest, longest in arc_buckets:
-			in_group = no_punct & (arc >= shortest) & (arc <= longest)
-			by_arc[name]["correct"] += (right & in_group).sum().item()
-			by_arc[name]["total"] += in_group.sum().item()
+			for name, shortest, longest in arc_buckets:
+				in_group = no_punct & (arc >= shortest) & (arc <= longest)
+				by_arc[name]["correct"] += (right & in_group).sum().item()
+				by_arc[name]["total"] += in_group.sum().item()
 	acc_by_arc = {
 		name: {"acc": c["correct"] / c["total"] if c["total"] else None, "n_words": c["total"]}
 		for name, c in by_arc.items()

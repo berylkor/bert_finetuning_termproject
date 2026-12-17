@@ -1,5 +1,16 @@
 """
-train_linear_probes.py
+train_linear_probes.py: train linear probes on each model's hidden layers.
+
+Steps:
+- load ewt sentences, targets and hidden states
+- define the linear probe
+- train one probe, keep the epoch with the best dev score
+- score on the test set, repeat for each layer and task
+- save results
+
+Output:
+	results/probe_<model>.json
+	results/probe_predictions_<model>.npz
 
 """
 import argparse
@@ -21,14 +32,12 @@ ewt_dir = "data/processed/ewt"
 splits = ["train", "dev", "test"]
 tasks = ["real", "control"]
 
-# the arc length grouped as short, medium and long arc
-arc_buckets = [("1", 1, 1), ("2-4", 2, 4), ("5+", 5, 10**6)]
-
+# take model and smoke test input
 parser = argparse.ArgumentParser(description="Train dependency probes")
 parser.add_argument("--model", required=True, choices=["pretrained", "sst2", "mnli"])
 parser.add_argument("--smoke_test", action="store_true", help="tiny run (2 layers, 1 epoch, few sentences) to check the script works")
 args = parser.parse_args()
-# set number of epochs to 1 for smoke test
+# set number of epochs to 1 for smoke test if input received
 if args.smoke_test:
 	max_epochs = 1
 # set to GPU if avaialable
@@ -92,39 +101,40 @@ def make_batches(split, layer_vectors, task, shuffle, generator=None):
 		yield vectors, targets, mask, punct, arc
 
 class BilinearProbe(nn.Module):
+# score each word i using every word j in the same sentence predicts the j with highest score
 	def __init__(self, size):
 		super().__init__()
 		self.W = nn.Linear(size, size, bias=False)
 	def forward(self, vectors, mask):
 		scores = self.W(vectors) @ vectors.transpose(1, 2)
+		# padded positions score as -infinity so never chosen
 		return scores.masked_fill(~mask.unsqueeze(1), float("-inf"))
 
 def evaluate(probe, split, layer_vectors, task):
 	"""
 		Calculate the accuracy of head predictions 
 		using all words, and excluding punctuation
+
+		returns the accuracy score and predicted words 
 	"""
 	probe.eval()
 	correct = total = correct_np = total_np = 0
-	by_arc = {name: {"correct": 0, "total": 0} for name, _, _ in arc_buckets}
+	# list to score predictions
+	all_predictions = []
 	with torch.no_grad():
 		for vectors, targets, mask, punct, arc in make_batches(split, layer_vectors, task, shuffle=False):
 			predictions = probe(vectors, mask).argmax(dim=-1)
+			for b in range(predictions.size(0)):
+				n = int(mask[b].sum())
+				all_predictions.append(predictions[b, :n].cpu())
 			right = (predictions == targets) & mask
 			correct += right.sum().item()
 			total += mask.sum().item()
 			no_punct  = mask & ~punct
 			correct_np += (right & no_punct).sum().item()
 			total_np += no_punct.sum().item()
-			for name, shortest, longest in arc_buckets:
-				in_group = no_punct & (arc >= shortest) & (arc <= longest)
-				by_arc[name]["correct"] += (right & in_group).sum().item()
-				by_arc[name]["total"] += in_group.sum().item()
-	acc_by_arc = {
-		name: {"acc": c["correct"] / c["total"] if c["total"] else None, "n_words": c["total"]}
-		for name, c in by_arc.items()
-	}
-	return {"acc": correct / total, "acc_no_punct": correct_np / total_np, "acc_by_arc": acc_by_arc}
+			
+	return {"acc": correct / total, "acc_no_punct": correct_np / total_np, "predictions": torch.cat(all_predictions).numpy().astype(np.int16)}
 
 def train_probe(layer_vectors, task):
 	"""
@@ -142,6 +152,7 @@ def train_probe(layer_vectors, task):
 		probe.train()
 		for vectors, targets, mask, _, _ in make_batches("train", layer_vectors["train"], task, shuffle=True, generator=generator):
 			scores = probe(vectors, mask)
+			scores = scores.masked_fill(~mask.unsqueeze(2), 0.0)
 			loss = loss_fn(scores.reshape(-1, scores.size(-1)), targets.reshape(-1))
 			optimizer.zero_grad()
 			loss.backward()
@@ -158,6 +169,7 @@ def train_probe(layer_vectors, task):
 	return probe, best_dev, best_epoch
 
 results = []
+test_predictions = {task: [] for task in tasks}
 for layer in layers:
 	layer_vectors = {
 		split: torch.from_numpy(np.array(data[split]["hidden"][layer])).to(device) for split in splits
@@ -166,18 +178,17 @@ for layer in layers:
 	for task in tasks:
 		probe, best_dev, best_epoch = train_probe(layer_vectors, task)
 		test = evaluate(probe, "test", layer_vectors["test"], task)
+		test_predictions[task].append(test["predictions"])
 		row[task] = {
 			"dev_acc_no_punct": best_dev,
 			"test_acc": test["acc"],
 			"test_acc_no_punct": test["acc_no_punct"],
-			"test_acc_by_arc": test["acc_by_arc"],
 			"best_epoch": best_epoch,
 		}
 	# calculate selectivity to assess how the probe does on rwal syntax compared to the memorisable random heads
 	row["selectivity"] = row["real"]["test_acc_no_punct"] - row["control"]["test_acc_no_punct"]
 	results.append(row)
-	by_arc = " ".join(f"{name}: {v['acc']:.4f}" for name, v in row["real"]["test_acc_by_arc"].items() if v["acc"] is not None)
-	print(f"layer {layer:>2}: UAS {row['real']['test_acc_no_punct']:.4f} | control {row['control']['test_acc_no_punct']:.4f} | selectivity {row['selectivity']:.4f} | UAS by arc length {by_arc}")
+	print(f"layer {layer:>2}: UAS {row['real']['test_acc_no_punct']:.4f} | control {row['control']['test_acc_no_punct']:.4f} | selectivity {row['selectivity']:.4f}")
 	del layer_vectors
 	if device == "cuda":
 		torch.cuda.empty_cache()
@@ -197,7 +208,38 @@ output = {
 	"layers": results,
 	"finished_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
 }	
+os.makedirs("results", exist_ok=True)
+
 path = f"results/probe_{args.model}" + ("_smoke" if args.smoke_test else "") + ".json"
+# save the probe results
 with open(path, "w") as f:
 	json.dump(output, f, indent=2)
 print(f"Results saved to {path}")
+
+# save each test word's predicted head
+test_sentences = data["test"]["sentences"]
+gold_real, gold_control, arc, is_punct, sentence = [], [], [], [], []
+for k, sent in enumerate(test_sentences):
+	for i, head in enumerate(sent["real_heads"]):
+		gold_real.append(head)
+		gold_control.append(sent["control_heads"][i])
+		arc.append(abs(i - head))
+		is_punct.append(sent["upos"][i] == "PUNCT")
+		sentence.append(k)
+# path to store predictions
+predictions_path = (f"results/probe_predictions_{args.model}" + ("_smoke" if args.smoke_test else "") + ".npz")
+
+# save the predictions
+np.savez_compressed(
+	predictions_path,
+	predictions_real=np.stack(test_predictions["real"]),
+	predictions_control=np.stack(test_predictions["control"]),
+	gold_real=np.array(gold_real, dtype=np.int16),
+	gold_control=np.array(gold_control, dtype=np.int16),
+	arc=np.array(arc, dtype=np.int16),
+	is_punct=np.array(is_punct, dtype=bool),
+	sentence=np.array(sentence, dtype=np.int32),
+	layers=np.array(layers, np.int16)
+)
+
+print(f"Test predictions saved to {predictions_path}")

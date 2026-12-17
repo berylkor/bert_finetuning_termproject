@@ -12,7 +12,6 @@ markers = {"pretrained": "o", "sst2": "x", "mnli": "^"}
 marker_sizes = {"pretrained": 5, "sst2": 7, "mnli": 5}
 
 main_layers = [9, 10, 11, 12]
-arc_groups = ["1", "2-4", "5+"]
 
 os.makedirs("figures", exist_ok=True)
 plt.rcParams.update({
@@ -50,9 +49,6 @@ def control(r):
 
 def selectivity(r):
 	return r["selectivity"]
-
-def arc_uas(r, group):
-	return r["real"]["test_acc_by_arc"][group]["acc"]
 
 def shade_focus(ax):
 	ax.axvspan(min(main_layers) - 0.5, max(main_layers) + 0.5, color= "#f2f2f2", zorder=0)
@@ -97,31 +93,6 @@ fig.tight_layout()
 fig.savefig("figures/fig2_control_selectivity.png", dpi=200)
 plt.close(fig)
 
-def mean_change(model, group):
-	diffs = [arc_uas(probe[model][layer], group) - arc_uas(probe["pretrained"][layer], group) for layer in main_layers]
-	return 100 * sum(diffs) / len(diffs)
-
-fig, ax = plt.subplots(figsize=(6, 3.6))
-width = 0.36
-x = range(len(arc_groups))
-for i, m in enumerate(["sst2", "mnli"]):
-	changes = [mean_change(m, g) for g in arc_groups]
-	positions = [xi + (i - 0.5) * (width + 0.02) for xi in x]
-	bars = ax.bar(positions, changes, width=width, color=colors[m], label=labels[m], hatch=None if m == "sst2" else "//", edgecolor="white", linewidth=0.8)
-	for bar, value in zip(bars, changes):
-		ax.annotate(f"{value:+.1f}", xy=(bar.get_x() + bar.get_width() / 2, value), xytext=(0, 3 if value >= 0 else -10), textcoords="offset points", ha="center", fontsize=8, color="#333333")
-ax.axhline(0, color="#555555", linewidth=0.8)
-ax.margins(y=0.15)
-ax.set_xticks(list(x))
-ax.set_xticklabels([f"{g} word{'s' if g != '1' else ''}" for g in arc_groups])
-ax.set_xlabel("Arc length (distance between word and head)")
-ax.set_ylabel("Change in UAS vs pretrained (points)")
-ax.grid(axis="x", visible=False)
-ax.legend(frameon=False, fontsize=9)
-fig.tight_layout()
-fig.savefig("figures/fig3_uas_change_by_arc.png", dpi=200)
-plt.close(fig)
-
 lines = []
 
 lines += ["## Table 1: Fine-tuning Accuracy", "", "| Model | Split | Accuracy (%) | Best epoch |", "| --- | --- | --- | --- |"]
@@ -137,22 +108,6 @@ for layer in layers:
 	+ [f"{100 * control(probe[m][layer]):.1f}" for m in models]
 	+ [f"{100 * selectivity(probe[m][layer]):+.1f}" for m in models])
 	lines.append(f"| {layer} | " + " | ".join(cells) + " |")
-lines += ["", "## Tables 3: UAS by arc length, layers 9-12 (EWT test, %)", "",
-	"| Layer | Arc length | " + " | ".join(labels[m] for m in models)
-	+ " | SST-2 change | MNLI change |", "| --- | --- |" + " --- |" * 5]
-for layer in main_layers:
-	for g in arc_groups:
-		vals = {m: 100 * arc_uas(probe[m][layer], g) for m in models}
-		lines.append(f"| {layer} | {g} |" + " | ".join(f"{vals[m]:.1f}" for m in models)
-			+ f" | {vals['sst2'] - vals['pretrained']:+.1f}"
-			+ f" | {vals['mnli'] - vals['pretrained']:+.1f} |")
-n_words = {g: probe["pretrained"][0]["real"]["test_acc_by_arc"][g]["n_words"] for g in arc_groups}
-lines += ["", "Test words per arc-length group: "
-	+ ", ".join(f"{g}: {n_words[g]:,}" for g in arc_groups) + "."]
-lines += ["", "## Table 4. Mean change in UAS from pretrained, layers 9-12 (points)", "", 
-	"| Arc length | SST-2 | MNLI |", "| --- | --- | --- |"]
-for g in arc_groups:
-	lines.append(f"| {g} | {mean_change('sst2', g):+.1f} | {mean_change('mnli', g):+.1f} |")
 
 with open("results/tables.md", "w") as f:
 	f.write("\n".join(lines) + "\n")

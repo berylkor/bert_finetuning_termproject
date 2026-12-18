@@ -149,7 +149,7 @@ for task in ["sst2", "mnli"]:
 	ax.scatter(shown["arc_length"], shown[f"{task}_decrease"], s=sizes, color=colours[task], marker=markers[task], alpha=0.8, label=task_names[task])
 	line = np.mean([result.predict(pd.DataFrame({"arc_length":xs, 
 		"SST2": int(task == "sst2"), "layer": layer}))  for layer in focus_layers], axis=0)
-	ax.plot(xs, color=colours[task], linewidth=2)
+	ax.plot(xs, line, color=colours[task], linewidth=2)
 ax.axhline(0, color="#888888", linewidth=0.8)
 ax.set_xlabel("Arc length (words)")
 ax.set_ylabel("Decrease in UAS vs pretrained")

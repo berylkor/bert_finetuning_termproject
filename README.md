@@ -13,7 +13,7 @@ stored in the hidden layers and its ability to utilize long-distance syntactic d
 ## Plan
 - Fine-tune two copies of the pretrained BERT (bert-base-uncased), one on SST-2 and another on MNLI
 - Train linear probes on UD EWT using the hidden states from the pretrained model and both fine-tuned models
-- Compare the Unlabeled Attachment Score across layers, especially 9-12, against a control randomized dependency edge prediction
+- Compare the Unlabeled Attachment Score across layers, especially 9-12, against a control task
 
 ## Reproducing
 ```
@@ -21,6 +21,7 @@ mkdir -p data
 mkdir -p logs
 mkdir -p checkpoints
 mkdir -p results
+mkdir -p figures
 ```
 
 ### Step 1: Download data
@@ -46,6 +47,31 @@ sbatch finetune.sh sst2
 sbatch finetune.sh mnli
 ```
 
+### Step 5: Prepare probing data
+```
+python prep_ewt_data.py # writes to data/processed/ewt/{train,dev,test}.json
+```
+
+### Step 6: Extract hidden states
+```
+sbatch extract_layers.sh pretrained
+sbatch extract_layers.sh sst2
+sbatch extract_layers.sh mnli  # writes to `data/hidden/<model>/{train,dev,test}.npy`
+```
+
+### Step 7: Train probes
+```
+sbatch train_probes.sh pretrained
+sbatch train_probes.sh sst2
+sbatch train_probes.sh mnli # writes to `results/probe_<model>.json` and `results/probe_predictions_<model>.npz`
+```
+
+### Step 8: Results
+```
+python figures.py # writes to `figures/fig1-2` and `results/tables.md`
+python uas_arc_regression.py  # writes to `results/arc_regression.md` `results/arc_regression_by_length.csv` and `figures/fig3`
+# uas_arc_regression.py requires statsmodel if not already installed
+```
 ## Data Sources
 | Dataset  | Source  | 
 | -------  | ------- |
